@@ -165,7 +165,7 @@ li { margin-bottom: .35em; }
   margin: 0 auto;
   flex: 0 0 auto;
 }
-.hero-visual img {
+.hero-visual > img {
   width: 210px;
   height: 210px;
   border-radius: 50%;
