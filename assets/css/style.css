@@ -182,16 +182,16 @@ li { margin-bottom: .35em; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 1.2rem;
-  font-family: var(--font-head);
+  background: #FFFFFF;
   border: 3px solid #FFFFFF;
   box-shadow: 0 5px 16px rgba(17, 66, 87, .22);
 }
-.float-badge.badge-blue { background: var(--blue); color: #FFFFFF; top: 8px; left: 6px; }
-.float-badge.badge-yellow { background: var(--yellow); color: var(--navy); top: 0; right: 8px; }
-.float-badge.badge-green { background: var(--green); color: var(--navy); bottom: 14px; left: 0; }
-.float-badge.badge-tan { background: var(--tan); color: var(--navy); bottom: 2px; right: 4px; }
+.float-badge img { width: 30px; height: 30px; object-fit: contain; }
+.float-badge img.logo-wide { width: 34px; height: auto; }
+.float-badge.badge-blue { top: 8px; left: 6px; }
+.float-badge.badge-yellow { top: 0; right: 8px; }
+.float-badge.badge-green { bottom: 14px; left: 0; }
+.float-badge.badge-tan { bottom: 2px; right: 4px; }
 
 /* ---------- Feature row (homepage) ---------- */
 .features-wrap { position: relative; z-index: 2; margin-top: -44px; }
