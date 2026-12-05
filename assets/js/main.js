@@ -78,50 +78,72 @@
     }
   }
 
-  // Typing search mockup: type the query, then reveal the example result.
-  // The full query is already the default HTML content of .search-typed,
-  // so the box is never empty if JS fails. JS clears it and types it out.
-  // Observe the sized .search-mock container (not the empty span, which
-  // has zero size and may never trigger IntersectionObserver), and start
-  // within 1.5s of load as a fallback if the observer never fires.
+  // Typing search mockup: live typing ONLY when the section scrolls into
+  // view, then reveal the example result below it. Replays every time the
+  // user scrolls back to it, so the writing is always seen live.
+  // The full query is the default HTML content of .search-typed, so the
+  // box is never empty if JS fails. When JS runs, the box starts empty
+  // and stays empty until the mock scrolls into view. Nothing starts
+  // on page load: the old 1.5s setTimeout started the typing before
+  // the user ever scrolled here, so by the time he arrived the text
+  // was already complete and the result already shown.
   var typed = document.querySelector('.search-typed');
   var mock = document.querySelector('.search-mock');
   var result = document.querySelector('.search-result');
   if (typed) {
     var query = typed.getAttribute('data-type') || typed.textContent || '';
-    if (reduceMotion) {
-      typed.textContent = query;
-      if (result) result.classList.add('show');
-    } else {
-      var started = false;
-      var typeIt = function () {
-        if (started) return;
-        started = true;
-        typed.textContent = '';
-        var i = 0;
-        var timer = window.setInterval(function () {
-          i += 1;
-          typed.textContent = query.slice(0, i);
-          if (i >= query.length) {
-            window.clearInterval(timer);
-            if (result) result.classList.add('show');
-          }
-        }, 70);
-      };
-      if (!('IntersectionObserver' in window) || !mock) {
-        typeIt();
-      } else {
-        var typeObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              typeIt();
-              typeObserver.disconnect();
-            }
-          });
-        }, { threshold: 0.4 });
-        typeObserver.observe(mock);
-        window.setTimeout(typeIt, 1500);
+    // Start empty: blank box until the user scrolls to this section.
+    typed.textContent = '';
+    if (result) result.classList.remove('show');
+    var typing = false;
+    var inView = false;
+    var timer = null;
+    var resetTyping = function () {
+      if (timer) { window.clearInterval(timer); timer = null; }
+      typing = false;
+      typed.textContent = '';
+      if (result) result.classList.remove('show');
+    };
+    var typeIt = function () {
+      if (typing || !inView) return;
+      typing = true;
+      typed.textContent = '';
+      if (reduceMotion) {
+        // No animation by design, but still only when scrolled into view.
+        typed.textContent = query;
+        if (result) result.classList.add('show');
+        typing = false;
+        return;
       }
+      var i = 0;
+      timer = window.setInterval(function () {
+        i += 1;
+        typed.textContent = query.slice(0, i);
+        if (i >= query.length) {
+          window.clearInterval(timer);
+          timer = null;
+          typing = false;
+          if (result) result.classList.add('show');
+        }
+      }, 70);
+    };
+    if (!('IntersectionObserver' in window) || !mock) {
+      inView = true;
+      typeIt();
+    } else {
+      var typeObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            inView = true;
+            // Small pause so the card is visible before the writing starts.
+            window.setTimeout(typeIt, 400);
+          } else {
+            inView = false;
+            resetTyping();
+          }
+        });
+      }, { threshold: 0.4 });
+      typeObserver.observe(mock);
     }
   }
 })();
