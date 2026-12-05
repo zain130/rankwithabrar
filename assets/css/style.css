@@ -417,9 +417,20 @@ li { margin-bottom: .35em; }
   background-clip: text;
   color: transparent;
   opacity: .3;
+  animation: hero-giant-in 1s ease-out both;
   pointer-events: none;
   user-select: none;
   z-index: 0;
+}
+/* Hero entrance (5 Dec 2026 fix): the giant word previously had no
+   animation at all. CSS-only so it plays on load without JS. */
+@keyframes hero-giant-in {
+  from { opacity: 0; transform: scale(1.06) translateY(14px); }
+  to { opacity: .3; transform: scale(1) translateY(0); }
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .hero-v2-inner {
   position: relative;
@@ -429,7 +440,8 @@ li { margin-bottom: .35em; }
   align-items: center;
   flex-wrap: wrap;
 }
-.hero-v2-text { flex: 1 1 480px; }
+.hero-v2-text { flex: 1 1 480px; animation: hero-rise .8s ease-out .15s both; }
+.hero-v2-visual { animation: hero-rise .8s ease-out .35s both; }
 .hero-v2-text h1 { color: #FFFFFF; font-size: 2.8rem; margin-bottom: .1em; }
 .hero-v2-role { color: var(--yellow); font-weight: 700; font-size: 1.15rem; margin-bottom: .8em; }
 .hero-v2-sub { color: rgba(255, 255, 255, .88); font-size: 1.12rem; max-width: 560px; }
@@ -450,11 +462,11 @@ li { margin-bottom: .35em; }
   border-radius: 50%;
   background: var(--green);
   margin-right: 8px;
-  animation: avail-pulse 2s ease-out infinite;
+  animation: avail-pulse 2.5s ease-out infinite;
 }
 @keyframes avail-pulse {
   0% { box-shadow: 0 0 0 0 rgba(171, 201, 36, .55); }
-  70% { box-shadow: 0 0 0 9px rgba(171, 201, 36, 0); }
+  70% { box-shadow: 0 0 0 14px rgba(171, 201, 36, 0); }
   100% { box-shadow: 0 0 0 0 rgba(171, 201, 36, 0); }
 }
 .btn-outline.btn-light {
@@ -576,11 +588,11 @@ li { margin-bottom: .35em; }
   border: 3px solid #FFFFFF;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
-  animation: map-pulse 2s ease-out infinite;
+  animation: map-pulse 2.5s ease-out infinite;
 }
 @keyframes map-pulse {
   0% { box-shadow: 0 0 0 0 rgba(255, 120, 44, .5); }
-  70% { box-shadow: 0 0 0 16px rgba(255, 120, 44, 0); }
+  70% { box-shadow: 0 0 0 14px rgba(255, 120, 44, 0); }
   100% { box-shadow: 0 0 0 0 rgba(255, 120, 44, 0); }
 }
 .map-pin-label {
@@ -650,13 +662,29 @@ li { margin-bottom: .35em; }
 .contact-cta-links { margin-top: 1.2em; margin-bottom: 0; }
 .contact-cta-links a { color: var(--yellow); }
 
-/* --- Scroll reveal --- */
+/* --- Scroll reveal (5 Dec 2026 fix: longer, larger rise, staggered) --- */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .6s ease, transform .6s ease;
+  transform: translateY(28px);
+  transition: opacity .9s ease, transform .9s ease;
 }
 [data-reveal].in-view { opacity: 1; transform: none; }
+/* Stagger sibling cards, stats and workflow steps so the rise is visible. */
+.grid [data-reveal]:nth-child(2),
+.stat-row [data-reveal]:nth-child(2),
+.workflow [data-reveal]:nth-child(2) { transition-delay: .1s; }
+.grid [data-reveal]:nth-child(3),
+.stat-row [data-reveal]:nth-child(3),
+.workflow [data-reveal]:nth-child(3) { transition-delay: .2s; }
+.grid [data-reveal]:nth-child(4),
+.workflow [data-reveal]:nth-child(4) { transition-delay: .3s; }
+.workflow [data-reveal]:nth-child(5) { transition-delay: .4s; }
+.search-mock[data-reveal] { transition-delay: .15s; }
+
+/* If JS is off, revealed content must still be visible. The inline
+   script in <head> removes .no-js when JS runs. */
+html.no-js [data-reveal] { opacity: 1; transform: none; }
+html.no-js .search-result { opacity: 1; transform: none; }
 
 /* --- Reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
