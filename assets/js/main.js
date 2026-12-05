@@ -16,7 +16,8 @@
   });
 })();
 
-// Homepage rebuild (4 Dec 2026): scroll reveal, count-up stats, typing search.
+// Homepage rebuild (4 Dec 2026) + animations fix (5 Dec 2026):
+// scroll reveal, count-up stats, typing search.
 // Respects prefers-reduced-motion. Vanilla JS only, no libraries.
 (function () {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +47,8 @@
       var target = parseInt(el.getAttribute('data-count'), 10);
       if (isNaN(target)) return;
       if (reduceMotion) { el.textContent = String(target); return; }
-      var duration = 1200;
+      el.textContent = '0';
+      var duration = 1600;
       var start = null;
       var step = function (ts) {
         if (start === null) start = ts;
@@ -66,16 +68,22 @@
             countObserver.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: 0.3 });
       countEls.forEach(function (el) { countObserver.observe(el); });
     }
   }
 
   // Typing search mockup: type the query, then reveal the example result.
+  // The full query is already the default HTML content of .search-typed,
+  // so the box is never empty if JS fails. JS clears it and types it out.
+  // Observe the sized .search-mock container (not the empty span, which
+  // has zero size and may never trigger IntersectionObserver), and start
+  // within 1.5s of load as a fallback if the observer never fires.
   var typed = document.querySelector('.search-typed');
+  var mock = document.querySelector('.search-mock');
   var result = document.querySelector('.search-result');
   if (typed) {
-    var query = typed.getAttribute('data-type') || '';
+    var query = typed.getAttribute('data-type') || typed.textContent || '';
     if (reduceMotion) {
       typed.textContent = query;
       if (result) result.classList.add('show');
@@ -84,6 +92,7 @@
       var typeIt = function () {
         if (started) return;
         started = true;
+        typed.textContent = '';
         var i = 0;
         var timer = window.setInterval(function () {
           i += 1;
@@ -94,7 +103,7 @@
           }
         }, 70);
       };
-      if (!('IntersectionObserver' in window)) {
+      if (!('IntersectionObserver' in window) || !mock) {
         typeIt();
       } else {
         var typeObserver = new IntersectionObserver(function (entries) {
@@ -105,7 +114,8 @@
             }
           });
         }, { threshold: 0.4 });
-        typeObserver.observe(typed);
+        typeObserver.observe(mock);
+        window.setTimeout(typeIt, 1500);
       }
     }
   }
