@@ -10,10 +10,13 @@
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
-  // Close the menu after tapping a link (mobile).
-  nav.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') nav.classList.remove('open');
-  });
+  // Header shadow once the page scrolls (professional polish, 5 Dec 2026).
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 10); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 })();
 
 // Homepage rebuild (4 Dec 2026) + animations fix (5 Dec 2026):
@@ -35,7 +38,7 @@
             revealObserver.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.15 });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
       revealEls.forEach(function (el) { revealObserver.observe(el); });
     }
   }
@@ -53,7 +56,9 @@
       var step = function (ts) {
         if (start === null) start = ts;
         var progress = Math.min((ts - start) / duration, 1);
-        el.textContent = String(Math.round(target * progress));
+        // Ease-out quartic: fast start, gentle settle (smooth, not linear).
+        var eased = 1 - Math.pow(1 - progress, 4);
+        el.textContent = String(Math.round(target * eased));
         if (progress < 1) window.requestAnimationFrame(step);
       };
       window.requestAnimationFrame(step);
